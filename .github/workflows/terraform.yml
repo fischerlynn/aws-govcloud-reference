@@ -9,7 +9,8 @@
 #   3. Plan-before-apply      -- PRs plan + comment the diff; never apply.
 #   4. Environment promotion  -- apply only on push to main, gated behind the
 #                                "production" GitHub Environment (manual approval).
-# Action versions are PINNED. Account 981257813928 / us-east-1.
+# Actions are pinned to full commit SHAs (org policy); Dependabot keeps them current.
+# Account 981257813928 / us-east-1.
 # OIDC trust is scoped to repo:fischerlynn/aws-govcloud-reference (via tfvars).
 # ---------------------------------------------------------------------------
 
@@ -50,15 +51,15 @@ jobs:
       pull-requests: write
       security-events: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: ${{ env.TF_VERSION }}
       - name: Terraform fmt (check)
         id: fmt
         run: terraform fmt -check -recursive
       - name: Configure AWS credentials (OIDC, keyless)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -68,12 +69,12 @@ jobs:
       - name: Terraform validate
         run: terraform validate -no-color
       - name: tfsec
-        uses: aquasecurity/tfsec-action@v1.0.3
+        uses: aquasecurity/tfsec-action@b466648d6e39e7c75324f25d83891162a721f2d6 # v1.0.3
         with:
           working_directory: terraform
           soft_fail: false
       - name: checkov
-        uses: bridgecrewio/checkov-action@v12.2347.0
+        uses: bridgecrewio/checkov-action@9009567cd4b56c59d2d42abca133476018ccb1d2 # v12.2347.0
         with:
           directory: terraform
           framework: terraform
@@ -88,7 +89,7 @@ jobs:
         run: terraform show -no-color tfplan > plan.txt || true
       - name: Comment plan on PR
         if: always()
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const fs = require('fs');
@@ -126,12 +127,12 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
           terraform_version: ${{ env.TF_VERSION }}
       - name: Configure AWS credentials (OIDC, keyless)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ env.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
